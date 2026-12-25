@@ -119,6 +119,14 @@ try{collection=JSON.parse(localStorage.getItem(key)||'[]').map(parse).filter(Boo
 function shelf(){$('total').textContent=collection.length+' / 80';$('shelf').replaceChildren();if(!collection.length){let s=el('p','还没有收藏。遇到喜欢的，点一下「收进画册」。');s.className='muted';$('shelf').append(s)}
  collection.forEach(p=>{let b=el('button');b.append(mini(p),el('span',p.n));b.onclick=()=>{show(p);$('code').value=p.code;window.scrollTo(0,0)};$('shelf').append(b)})}
 $('keep').onclick=()=>{if(collection.some(p=>p.code===pet.code))return toast('已经收藏过了');if(collection.length>=80)return toast('画册已满，请复制孵化码另存');collection.unshift(pet);shelf();try{localStorage.setItem(key,JSON.stringify(collection.map(p=>p.code)));toast('已收藏 '+pet.n)}catch{toast('仅本次有效，请另存孵化码')}}
+let pick=el('div');pick.className='btns';pick.style.marginTop='10px';$('open').after(pick);
+$('code').oninput=()=>pick.replaceChildren();
+$('open').onclick=()=>{
+ const all=$('code').value.split(/(?=PX1-)/).map(parse).filter(Boolean);
+ pick.replaceChildren();show(all.at(-1));
+ if(all.length>1){let note=el('p','有多张卡，当前显示最后一张。点下方编号切换。');note.className='muted wide';pick.append(note);
+ all.slice(-8).forEach(p=>{let b=el('button',p.n+' '+p.d);b.onclick=()=>{show(p);note.textContent='当前显示 '+p.n+' '+p.d};pick.append(b)})}
+};
 let startPet=null;try{startPet=parse(decodeURIComponent(location.hash.slice(1)))}catch{}
 show(startPet||demo[0]);shelf();requestAnimationFrame(tick)
 
